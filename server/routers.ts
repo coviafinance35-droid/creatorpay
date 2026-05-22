@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { systemRouter } from "./_core/systemRouter";
+import { createNOWPayment } from "./_core/nowpayments";
 import { 
   getDb,
   getCreatorByUsername,
@@ -381,6 +382,39 @@ export const appRouter = router({
         } as any);
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
+
+  // Deposits (NOWPayments integration)
+  deposits: router({
+    createPaymentRequest: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          amount: z.string(),
+          walletAddress: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const paymentResponse = await createNOWPayment({
+          creatorId: input.creatorId,
+          amount: input.amount,
+          currency: "USDT",
+          walletAddress: input.walletAddress,
+        });
+
+        if (!paymentResponse) {
+          throw new Error("Failed to create payment request");
+        }
+
+        return {
+          success: true,
+          paymentId: paymentResponse.payment_id,
+          paymentUrl: `https://nowpayments.io/payment/?iid=${paymentResponse.payment_id}`,
+          payAddress: paymentResponse.pay_address,
+          amount: paymentResponse.pay_amount,
+          currency: paymentResponse.pay_currency,
+        };
       }),
   }),
 });
