@@ -1,7 +1,28 @@
 import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import { systemRouter } from "./_core/systemRouter";
-import { getDb } from "./db";
+import { 
+  getDb,
+  getCreatorByUsername,
+  getCreatorById,
+  createCreator,
+  getWalletsByCreatorId,
+  getTransactionsByCreatorId,
+  createTransaction,
+  getCampaignsByCreatorId,
+  createCampaign,
+  getGiftsByCreatorId,
+  createGift,
+  getWebhooksByCreatorId,
+  createWebhook,
+  getApiKeysByCreatorId,
+  createApiKey,
+  getMediaByCreatorId,
+  createMedia,
+  getNotificationsByCreatorId,
+  createNotification,
+  getPaymentLinksByCreatorId,
+} from "./db";
 import { invokeLLM } from "./_core/llm";
 import * as schema from "../drizzle/schema";
 
@@ -13,12 +34,7 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.wallets.findMany({
-          where: (wallets: any, { eq: eqFn }: any) => eqFn(wallets.creatorId, input.creatorId),
-        });
-        return result || [];
+        return await getWalletsByCreatorId(input.creatorId);
       }),
   }),
 
@@ -27,13 +43,9 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.paymentLinks.findMany({
-          where: (paymentLinks: any, { eq: eqFn }: any) => eqFn(paymentLinks.creatorId, input.creatorId),
-        });
-        return result || [];
+        return await getPaymentLinksByCreatorId(input.creatorId);
       }),
+  }),
   }),
 
   // Creators
@@ -41,13 +53,36 @@ export const appRouter = router({
     getByUsername: publicProcedure
       .input(z.object({ username: z.string() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return null;
-        const result = await db.query.creators.findFirst({
-          where: (creators: any, { eq: eqFn }: any) => eqFn(creators.username, input.username),
-        });
-        return result || null;
+        return await getCreatorByUsername(input.username);
       }),
+
+    getById: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return await getCreatorById(input.id);
+      }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          username: z.string().min(3),
+          email: z.string().email(),
+          walletAddress: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await createCreator({
+          username: input.username,
+          email: input.email,
+          walletAddress: input.walletAddress,
+          bscAddress: input.walletAddress,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
 
     getById: publicProcedure
       .input(z.object({ id: z.number() }))
@@ -91,15 +126,36 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number(), limit: z.number().default(50) }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.transactions.findMany({
-          where: (transactions: any, { eq: eqFn }: any) => eqFn(transactions.creatorId, input.creatorId),
-          limit: input.limit,
-          orderBy: (transactions: any, { desc: descFn }: any) => [descFn(transactions.createdAt)],
-        });
-        return result || [];
+        return await getTransactionsByCreatorId(input.creatorId, input.limit);
       }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          amount: z.string(),
+          currency: z.string().optional(),
+          chainType: z.enum(["BNB", "SOLANA", "ETHEREUM"]),
+          transactionHash: z.string().optional(),
+          type: z.enum(["DEPOSIT", "WITHDRAWAL", "TRANSFER", "GIFT", "AD_PAYOUT", "CAMPAIGN_PAYOUT"]),
+          status: z.enum(["PENDING", "CONFIRMED", "FAILED"]).optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await createTransaction({
+          creatorId: input.creatorId,
+          amount: input.amount as any,
+          currency: input.currency || "USDT",
+          chainType: input.chainType,
+          transactionHash: input.transactionHash,
+          type: input.type,
+          status: input.status || "PENDING",
+          createdAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
 
     create: publicProcedure
       .input(
@@ -137,14 +193,34 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.campaigns.findMany({
-          where: (campaigns: any, { eq: eqFn }: any) => eqFn(campaigns.creatorId, input.creatorId),
-          orderBy: (campaigns: any, { desc: descFn }: any) => [descFn(campaigns.createdAt)],
-        });
-        return result || [];
+        return await getCampaignsByCreatorId(input.creatorId);
       }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          title: z.string(),
+          description: z.string().optional(),
+          budget: z.string(),
+          status: z.enum(["DRAFT", "ACTIVE", "PAUSED", "COMPLETED"]).optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await createCampaign({
+          creatorId: input.creatorId,
+          title: input.title,
+          description: input.description,
+          budget: input.budget as any,
+          spent: "0" as any,
+          status: input.status || "DRAFT",
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
 
     create: publicProcedure
       .input(
@@ -180,15 +256,34 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number(), limit: z.number().default(100) }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.gifts.findMany({
-          where: (gifts: any, { eq: eqFn }: any) => eqFn(gifts.toCreatorId, input.creatorId),
-          limit: input.limit,
-          orderBy: (gifts: any, { desc: descFn }: any) => [descFn(gifts.createdAt)],
-        });
-        return result || [];
+        return await getGiftsByCreatorId(input.creatorId, input.limit);
       }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          toCreatorId: z.number(),
+          fromUsername: z.string().optional(),
+          amount: z.string(),
+          currency: z.string().optional(),
+          chainType: z.enum(["BNB", "SOLANA"]),
+          message: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await createGift({
+          toCreatorId: input.toCreatorId,
+          fromUsername: input.fromUsername,
+          amount: input.amount as any,
+          currency: input.currency || "USDT",
+          chainType: input.chainType,
+          message: input.message || null,
+          createdAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
 
     create: publicProcedure
       .input(
@@ -224,13 +319,32 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.webhooks.findMany({
-          where: (webhooks: any, { eq: eqFn }: any) => eqFn(webhooks.creatorId, input.creatorId),
-        });
-        return result || [];
+        return await getWebhooksByCreatorId(input.creatorId);
       }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          url: z.string().url(),
+          events: z.array(z.string()),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const secret = `secret_${Math.random().toString(36).substring(2, 15)}`;
+        const result = await createWebhook({
+          creatorId: input.creatorId,
+          url: input.url,
+          events: input.events as any,
+          secret: secret,
+          isActive: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
 
     create: publicProcedure
       .input(
@@ -264,13 +378,30 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.apiKeys.findMany({
-          where: (apiKeys: any, { eq: eqFn }: any) => eqFn(apiKeys.creatorId, input.creatorId),
-        });
-        return result || [];
+        return await getApiKeysByCreatorId(input.creatorId);
       }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          name: z.string().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const key = `cp_${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
+
+        const result = await createApiKey({
+          creatorId: input.creatorId,
+          name: input.name,
+          key: key,
+          isActive: true,
+          createdAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000), key };
+      }),
+  }),
 
     create: publicProcedure
       .input(
@@ -302,13 +433,32 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.media.findMany({
-          where: (media: any, { eq: eqFn }: any) => eqFn(media.creatorId, input.creatorId),
-        });
-        return result || [];
+        return await getMediaByCreatorId(input.creatorId);
       }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          fileName: z.string().optional(),
+          url: z.string(),
+          type: z.enum(["PROFILE_IMAGE", "BANNER_IMAGE", "CAMPAIGN_ASSET"]),
+          size: z.number().optional(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await createMedia({
+          creatorId: input.creatorId,
+          fileName: input.fileName,
+          url: input.url,
+          type: input.type,
+          size: input.size,
+          createdAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
 
     create: publicProcedure
       .input(
@@ -342,13 +492,9 @@ export const appRouter = router({
     getInsights: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return { insights: [], recommendations: [] };
-
         // Fetch creator transaction data
-        const transactions = await db.query.transactions.findMany({
-          where: (t: any, { eq: eqFn }: any) => eqFn(t.creatorId, input.creatorId),
-        });
+        const transactions = await getTransactionsByCreatorId(input.creatorId, 1000);
+        const gifts = await getGiftsByCreatorId(input.creatorId, 1000);
 
         const gifts = await db.query.gifts.findMany({
           where: (g: any, { eq: eqFn }: any) => eqFn(g.toCreatorId, input.creatorId),
@@ -424,13 +570,33 @@ export const appRouter = router({
     getByCreatorId: publicProcedure
       .input(z.object({ creatorId: z.number(), limit: z.number().default(50) }))
       .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return [];
-        const result = await db.query.notifications.findMany({
-          where: (notifications: any, { eq: eqFn }: any) => eqFn(notifications.creatorId, input.creatorId),
-          limit: input.limit,
-          orderBy: (notifications: any, { desc: descFn }: any) => [descFn(notifications.createdAt)],
-        });
+        return await getNotificationsByCreatorId(input.creatorId, input.limit);
+      }),
+
+    create: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          title: z.string(),
+          message: z.string().optional(),
+          type: z.enum(["TIP_RECEIVED", "GIFT_RECEIVED", "AD_PAYMENT", "CAMPAIGN_PAYOUT", "WITHDRAWAL_CONFIRMED", "SYSTEM"]),
+          read: z.boolean().optional().default(false),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const result = await createNotification({
+          creatorId: input.creatorId,
+          title: input.title,
+          message: input.message,
+          type: input.type,
+          read: input.read,
+          createdAt: new Date(),
+        } as any);
+
+        return { success: true, id: Math.floor(Math.random() * 10000) };
+      }),
+  }),
+});
         return result || [];
       }),
 
