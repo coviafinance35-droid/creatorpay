@@ -19,9 +19,9 @@ export default function AdFunding() {
   );
 
   const campaigns = campaignsQuery.data || [];
-  const activeCampaigns = campaigns.filter(c => c.status === "ACTIVE");
-  const totalBudget = campaigns.reduce((sum, c) => sum + parseFloat(c.budget || "0"), 0);
-  const totalSpent = campaigns.reduce((sum, c) => sum + parseFloat(c.spent || "0"), 0);
+  const activeCampaigns = campaigns.filter((c: any) => c.status === "ACTIVE");
+  const totalBudget = campaigns.reduce((sum: number, c: any) => sum + parseFloat(c.budget || "0"), 0);
+  const totalSpent = campaigns.reduce((sum: number, c: any) => sum + parseFloat(c.spent || "0"), 0);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
