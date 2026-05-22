@@ -72,7 +72,7 @@ export default function CreatorWallet() {
               {creator.profileImageUrl && (
                 <img
                   src={creator.profileImageUrl}
-                  alt={creator.displayName}
+                  alt={creator.displayName || "Creator"}
                   className="w-16 h-16 rounded-full"
                 />
               )}

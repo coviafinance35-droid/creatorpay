@@ -128,7 +128,7 @@ export default function CreatorDashboard() {
               {creator.profileImageUrl && (
                 <img
                   src={creator.profileImageUrl}
-                  alt={creator.displayName}
+                  alt={creator.displayName || "Creator"}
                   className="w-20 h-20 rounded-full"
                 />
               )}
