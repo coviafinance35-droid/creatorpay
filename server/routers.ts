@@ -46,7 +46,6 @@ export const appRouter = router({
         return await getPaymentLinksByCreatorId(input.creatorId);
       }),
   }),
-  }),
 
   // Creators
   creators: router({
@@ -71,7 +70,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await createCreator({
+        await createCreator({
           username: input.username,
           email: input.email,
           walletAddress: input.walletAddress,
@@ -79,43 +78,6 @@ export const appRouter = router({
           createdAt: new Date(),
           updatedAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-
-    getById: publicProcedure
-      .input(z.object({ id: z.number() }))
-      .query(async ({ input }) => {
-        const db = await getDb();
-        if (!db) return null;
-        const result = await db.query.creators.findFirst({
-          where: (creators: any, { eq: eqFn }: any) => eqFn(creators.id, input.id),
-        });
-        return result || null;
-      }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          username: z.string().min(3),
-          email: z.string().email(),
-          walletAddress: z.string(),
-          chainType: z.enum(["BNB", "SOLANA"]),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        await db.insert(schema.creators).values({
-          username: input.username,
-          email: input.email,
-          walletAddress: input.walletAddress,
-          bscAddress: input.walletAddress,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
       }),
@@ -142,7 +104,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await createTransaction({
+        await createTransaction({
           creatorId: input.creatorId,
           amount: input.amount as any,
           currency: input.currency || "USDT",
@@ -152,37 +114,6 @@ export const appRouter = router({
           status: input.status || "PENDING",
           createdAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          creatorId: z.number(),
-          amount: z.string(),
-          currency: z.string().optional(),
-          chainType: z.enum(["BNB", "SOLANA", "ETHEREUM"]),
-          transactionHash: z.string().optional(),
-          type: z.enum(["DEPOSIT", "WITHDRAWAL", "TRANSFER", "GIFT", "AD_PAYOUT", "CAMPAIGN_PAYOUT"]),
-          status: z.enum(["PENDING", "CONFIRMED", "FAILED"]).optional(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        await db.insert(schema.transactions).values({
-          creatorId: input.creatorId,
-          amount: input.amount as any,
-          currency: input.currency || "USDT",
-          chainType: input.chainType,
-          transactionHash: input.transactionHash,
-          type: input.type,
-          status: input.status || "PENDING",
-          createdAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
       }),
@@ -207,7 +138,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await createCampaign({
+        await createCampaign({
           creatorId: input.creatorId,
           title: input.title,
           description: input.description,
@@ -217,35 +148,6 @@ export const appRouter = router({
           createdAt: new Date(),
           updatedAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          creatorId: z.number(),
-          title: z.string(),
-          description: z.string().optional(),
-          budget: z.string(),
-          status: z.enum(["DRAFT", "ACTIVE", "PAUSED", "COMPLETED"]).optional(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        await db.insert(schema.campaigns).values({
-          creatorId: input.creatorId,
-          title: input.title,
-          description: input.description,
-          budget: input.budget as any,
-          spent: "0" as any,
-          status: input.status || "DRAFT",
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
       }),
@@ -271,7 +173,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await createGift({
+        await createGift({
           toCreatorId: input.toCreatorId,
           fromUsername: input.fromUsername,
           amount: input.amount as any,
@@ -280,35 +182,6 @@ export const appRouter = router({
           message: input.message || null,
           createdAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          toCreatorId: z.number(),
-          fromUsername: z.string().optional(),
-          amount: z.string(),
-          currency: z.string().optional(),
-          chainType: z.enum(["BNB", "SOLANA"]),
-          message: z.string().optional(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        await db.insert(schema.gifts).values({
-          toCreatorId: input.toCreatorId,
-          fromUsername: input.fromUsername,
-          amount: input.amount as any,
-          currency: input.currency || "USDT",
-          chainType: input.chainType,
-          message: input.message || null,
-          createdAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
       }),
@@ -332,7 +205,7 @@ export const appRouter = router({
       )
       .mutation(async ({ input }) => {
         const secret = `secret_${Math.random().toString(36).substring(2, 15)}`;
-        const result = await createWebhook({
+        await createWebhook({
           creatorId: input.creatorId,
           url: input.url,
           events: input.events as any,
@@ -341,33 +214,6 @@ export const appRouter = router({
           createdAt: new Date(),
           updatedAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          creatorId: z.number(),
-          url: z.string().url(),
-          events: z.array(z.string()),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        const secret = `secret_${Math.random().toString(36).substring(2, 15)}`;
-        await db.insert(schema.webhooks).values({
-          creatorId: input.creatorId,
-          url: input.url,
-          events: input.events as any,
-          secret: secret,
-          isActive: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
       }),
@@ -391,38 +237,13 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         const key = `cp_${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
 
-        const result = await createApiKey({
+        await createApiKey({
           creatorId: input.creatorId,
           name: input.name,
           key: key,
           isActive: true,
           createdAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000), key };
-      }),
-  }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          creatorId: z.number(),
-          name: z.string().optional(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        const key = `cp_${Math.random().toString(36).substring(2, 15)}${Math.random().toString(36).substring(2, 15)}`;
-
-        await db.insert(schema.apiKeys).values({
-          creatorId: input.creatorId,
-          name: input.name,
-          key: key,
-          isActive: true,
-          createdAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000), key };
       }),
@@ -447,7 +268,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await createMedia({
+        await createMedia({
           creatorId: input.creatorId,
           fileName: input.fileName,
           url: input.url,
@@ -460,47 +281,14 @@ export const appRouter = router({
       }),
   }),
 
-    create: publicProcedure
-      .input(
-        z.object({
-          creatorId: z.number(),
-          fileName: z.string().optional(),
-          url: z.string(),
-          type: z.enum(["PROFILE_IMAGE", "BANNER_IMAGE", "CAMPAIGN_ASSET"]),
-          size: z.number().optional(),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        await db.insert(schema.media).values({
-          creatorId: input.creatorId,
-          fileName: input.fileName,
-          url: input.url,
-          type: input.type,
-          size: input.size,
-          createdAt: new Date(),
-        });
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-
   // Analytics & LLM Insights
   analytics: router({
     getInsights: publicProcedure
       .input(z.object({ creatorId: z.number() }))
       .query(async ({ input }) => {
-        // Fetch creator transaction data
         const transactions = await getTransactionsByCreatorId(input.creatorId, 1000);
         const gifts = await getGiftsByCreatorId(input.creatorId, 1000);
 
-        const gifts = await db.query.gifts.findMany({
-          where: (g: any, { eq: eqFn }: any) => eqFn(g.toCreatorId, input.creatorId),
-        });
-
-        // Prepare data for LLM analysis
         const transactionSummary = {
           totalTransactions: transactions.length,
           totalVolume: transactions.reduce((sum: number, t: any) => sum + parseFloat(t.amount || "0"), 0),
@@ -516,7 +304,6 @@ export const appRouter = router({
           uniqueGifters: new Set(gifts.map((g: any) => g.fromUsername)).size,
         };
 
-        // Call LLM for insights
         try {
           const llmResponse = await invokeLLM({
             messages: [
@@ -584,7 +371,7 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input }) => {
-        const result = await createNotification({
+        await createNotification({
           creatorId: input.creatorId,
           title: input.title,
           message: input.message,
@@ -592,36 +379,6 @@ export const appRouter = router({
           read: input.read,
           createdAt: new Date(),
         } as any);
-
-        return { success: true, id: Math.floor(Math.random() * 10000) };
-      }),
-  }),
-});
-        return result || [];
-      }),
-
-    create: publicProcedure
-      .input(
-        z.object({
-          creatorId: z.number(),
-          title: z.string(),
-          message: z.string().optional(),
-          type: z.enum(["TIP_RECEIVED", "GIFT_RECEIVED", "AD_PAYMENT", "CAMPAIGN_PAYOUT", "WITHDRAWAL_CONFIRMED", "SYSTEM"]),
-          read: z.boolean().optional().default(false),
-        })
-      )
-      .mutation(async ({ input }) => {
-        const db = await getDb();
-        if (!db) throw new Error("Database unavailable");
-
-        await db.insert(schema.notifications).values({
-          creatorId: input.creatorId,
-          title: input.title,
-          message: input.message,
-          type: input.type,
-          read: input.read,
-          createdAt: new Date(),
-        });
 
         return { success: true, id: Math.floor(Math.random() * 10000) };
       }),
