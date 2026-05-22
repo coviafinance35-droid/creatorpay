@@ -32,14 +32,13 @@ export async function processScheduledPayouts(): Promise<void> {
         // Create payout transaction
         await db.insert(schema.transactions).values({
           creatorId: campaign.creatorId,
-          amount: totalPayout.toString(),
+          amount: totalPayout.toString() as any,
           currency: "USDT",
-          chainType: "BNB",
-          txHash: `payout_${campaign.id}_${Date.now()}`,
-          type: "PAYMENT",
-          status: "COMPLETED",
+          chainType: "BNB" as any,
+          transactionHash: `payout_${campaign.id}_${Date.now()}`,
+          type: "CAMPAIGN_PAYOUT" as any,
+          status: "CONFIRMED" as any,
           createdAt: new Date(),
-          updatedAt: new Date(),
         });
 
         // Trigger webhook

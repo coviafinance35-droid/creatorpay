@@ -58,7 +58,7 @@ export default function Automation() {
             <Card className="crypto-card">
               {webhooks.length > 0 ? (
                 <div className="space-y-3">
-                  {webhooks.map((webhook) => (
+                  {webhooks.map((webhook: any) => (
                     <div key={webhook.id} className="p-3 bg-card rounded-lg border border-border">
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
@@ -92,7 +92,7 @@ export default function Automation() {
             <Card className="crypto-card">
               {apiKeys.length > 0 ? (
                 <div className="space-y-3">
-                  {apiKeys.map((apiKey) => (
+                  {apiKeys.map((apiKey: any) => (
                     <div key={apiKey.id} className="p-3 bg-card rounded-lg border border-border">
                       <div className="flex items-start justify-between">
                         <div className="flex-1">

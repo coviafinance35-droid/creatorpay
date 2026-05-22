@@ -50,7 +50,7 @@ export default function PaymentLinks() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {paymentLinks.length > 0 ? (
-            paymentLinks.map((link) => (
+            paymentLinks.map((link: any) => (
               <Card key={link.id} className="crypto-card">
                 <h3 className="text-lg font-semibold mb-2">{link.title || "Untitled"}</h3>
                 <p className="text-muted-foreground text-sm mb-4">{link.description}</p>

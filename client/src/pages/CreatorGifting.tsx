@@ -19,8 +19,8 @@ export default function CreatorGifting() {
   );
 
   const gifts = giftsQuery.data || [];
-  const totalGifts = gifts.reduce((sum, g) => sum + parseFloat(g.amount || "0"), 0);
-  const uniqueGifters = new Set(gifts.map(g => g.fromUsername)).size;
+  const totalGifts = gifts.reduce((sum: number, g: any) => sum + parseFloat(g.amount || "0"), 0);
+  const uniqueGifters = new Set(gifts.map((g: any) => g.fromUsername)).size;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -121,7 +121,7 @@ export default function CreatorGifting() {
           <h3 className="text-lg font-semibold mb-4">Recent Gifts</h3>
           {gifts.length > 0 ? (
             <div className="space-y-3">
-              {gifts.slice(0, 10).map((gift) => (
+              {gifts.slice(0, 10).map((gift: any) => (
                 <div key={gift.id} className="flex items-center justify-between pb-3 border-b border-border last:border-b-0">
                   <div>
                     <p className="font-semibold">{gift.fromUsername || "Anonymous"}</p>

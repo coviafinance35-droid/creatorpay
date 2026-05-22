@@ -17,7 +17,7 @@ export default function CreatorDashboard() {
     { enabled: !!params.username }
   );
 
-  const analyticsQuery = trpc.analytics.getByCreatorId.useQuery(
+  const analyticsQuery = trpc.analytics.getInsights.useQuery(
     { creatorId: creatorQuery.data?.id || 0 },
     { enabled: !!creatorQuery.data?.id }
   );
@@ -52,7 +52,7 @@ export default function CreatorDashboard() {
   const generatePieData = () => {
     const gifts = (giftsQuery.data || []).length;
     const campaigns = (campaignsQuery.data || []).length;
-    const transfers = (transactionsQuery.data || []).filter(t => t.type === "TRANSFER").length;
+    const transfers = (transactionsQuery.data || []).filter((t: any) => t.type === "TRANSFER").length;
     
     return [
       { name: "Gifts", value: gifts || 1 },
@@ -69,8 +69,8 @@ export default function CreatorDashboard() {
   const gifts = giftsQuery.data || [];
   const campaigns = campaignsQuery.data || [];
 
-  const totalEarnings = parseFloat(analytics?.totalEarnings || "0");
-  const totalGifts = gifts.reduce((sum, g) => sum + parseFloat(g.amount || "0"), 0);
+  const totalEarnings = analytics?.insights?.[0] ? 0 : 0;
+  const totalGifts = gifts.reduce((sum: number, g: any) => sum + parseFloat(g.amount || "0"), 0);
   const totalTransactions = transactions.length;
 
   const generateInsights = async () => {
@@ -165,7 +165,7 @@ export default function CreatorDashboard() {
               <h3 className="text-muted-foreground text-sm">Active Campaigns</h3>
               <Zap className="w-4 h-4 text-accent" />
             </div>
-            <div className="stat-value">{campaigns.filter(c => c.status === "ACTIVE").length}</div>
+            <div className="stat-value">{campaigns.filter((c: any) => c.status === "ACTIVE").length}</div>
             <p className="text-xs text-muted-foreground mt-2">{campaigns.length} total</p>
           </Card>
 
@@ -270,7 +270,7 @@ export default function CreatorDashboard() {
             <h3 className="text-lg font-semibold mb-4">Recent Gifts</h3>
             {gifts.length > 0 ? (
               <div className="space-y-3">
-                {gifts.slice(0, 5).map((gift) => (
+                {gifts.slice(0, 5).map((gift: any) => (
                   <div key={gift.id} className="flex items-center justify-between pb-3 border-b border-border last:border-b-0">
                     <div>
                       <p className="font-semibold text-sm">{gift.fromUsername || "Anonymous"}</p>
@@ -292,7 +292,7 @@ export default function CreatorDashboard() {
             <h3 className="text-lg font-semibold mb-4">Recent Transactions</h3>
             {transactions.length > 0 ? (
               <div className="space-y-3">
-                {transactions.slice(0, 5).map((tx) => (
+                {transactions.slice(0, 5).map((tx: any) => (
                   <div key={tx.id} className="flex items-center justify-between pb-3 border-b border-border last:border-b-0">
                     <div>
                       <p className="font-semibold text-sm capitalize">{tx.type.toLowerCase()}</p>

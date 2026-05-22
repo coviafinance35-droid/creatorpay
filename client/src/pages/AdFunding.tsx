@@ -84,7 +84,7 @@ export default function AdFunding() {
           <h3 className="text-lg font-semibold mb-4">Your Campaigns</h3>
           {campaigns.length > 0 ? (
             <div className="space-y-4">
-              {campaigns.map((campaign) => (
+              {campaigns.map((campaign: any) => (
                 <div key={campaign.id} className="border-b border-border pb-4 last:border-b-0">
                   <div className="flex items-start justify-between mb-2">
                     <div>
