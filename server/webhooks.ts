@@ -67,7 +67,7 @@ export async function handleWebhookEvent(payload: WebhookPayload): Promise<void>
       title: notificationTitle,
       message: notificationMessage,
       type: notificationType,
-      isRead: false,
+      read: false,
       createdAt: new Date(),
     });
 

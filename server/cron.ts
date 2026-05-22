@@ -96,7 +96,7 @@ export async function generateEarningsSummaries(): Promise<void> {
           title: "Weekly Earnings Summary 📊",
           message: `You earned $${totalEarnings.toFixed(2)} this week from ${transactions.length} transactions`,
           type: "SYSTEM",
-          isRead: false,
+          read: false,
           createdAt: new Date(),
         });
 
@@ -144,7 +144,7 @@ export async function sweepCampaignBalances(): Promise<void> {
           title: "Campaign Paused ⏸️",
           message: `Your campaign "${campaign.title}" has reached its budget limit and has been paused`,
           type: "CAMPAIGN_PAYOUT",
-          isRead: false,
+          read: false,
           createdAt: new Date(),
         });
 
