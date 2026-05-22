@@ -4,6 +4,7 @@ import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { PrivyProvider } from "@privy-io/react-auth";
 import Home from "./pages/Home";
 import CreatorWallet from "./pages/CreatorWallet";
 import PaymentLinks from "./pages/PaymentLinks";
@@ -57,12 +58,26 @@ function Router() {
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider defaultTheme="dark">
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
+      <PrivyProvider
+        appId={process.env.REACT_APP_PRIVY_APP_ID || ""}
+        config={{
+          appearance: {
+            theme: "dark",
+            accentColor: "#00D4FF",
+          },
+          loginMethods: ["wallet"],
+          embeddedWallets: {
+            createOnLogin: "users-without-wallets",
+          },
+        }}
+      >
+        <ThemeProvider defaultTheme="dark">
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </ThemeProvider>
+      </PrivyProvider>
     </ErrorBoundary>
   );
 }

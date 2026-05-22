@@ -1,15 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Copy, QrCode, Send, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeft, Copy, QrCode, Send, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
+import { usePrivyWallet, formatWalletAddress } from "@/lib/privy-utils";
 
 export default function CreatorWallet() {
   const params = useParams<{ username: string }>();
   const [, setLocation] = useLocation();
   const [copiedAddress, setCopiedAddress] = useState<string | null>(null);
+  const { walletInfo, isConnected, isLoading, error, connectWallet, refreshBalance } = usePrivyWallet();
 
   const creatorQuery = trpc.creators.getByUsername.useQuery(
     { username: params.username || "demo" },
@@ -118,6 +120,66 @@ export default function CreatorWallet() {
         {/* Wallets */}
         <div className="mb-8">
           <h3 className="text-2xl font-bold mb-4">Connected Wallets</h3>
+          
+          {/* Privy Wallet Connection */}
+          {!isConnected && (
+            <Card className="crypto-card mb-4 border-accent/50">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h4 className="font-semibold">Connect Your Wallet</h4>
+                  <p className="text-sm text-muted-foreground mt-1">Connect via Privy to see live blockchain balances</p>
+                </div>
+                <Button
+                  onClick={connectWallet}
+                  disabled={isLoading}
+                  variant="default"
+                  size="sm"
+                >
+                  <Wallet className="w-4 h-4 mr-2" />
+                  {isLoading ? "Connecting..." : "Connect Wallet"}
+                </Button>
+              </div>
+              {error && <p className="text-xs text-destructive mt-2">{error}</p>}
+            </Card>
+          )}
+
+          {isConnected && walletInfo && (
+            <Card className="crypto-card mb-4 border-accent">
+              <div className="flex items-center justify-between mb-3">
+                <div>
+                  <h4 className="font-semibold">Privy Connected Wallet</h4>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {formatWalletAddress(walletInfo.address, 8)} • {walletInfo.chainType}
+                  </p>
+                </div>
+                <Button
+                  onClick={refreshBalance}
+                  disabled={isLoading}
+                  variant="outline"
+                  size="sm"
+                >
+                  {isLoading ? "Updating..." : "Refresh Balance"}
+                </Button>
+              </div>
+              {walletInfo.balance && (
+                <div className="grid grid-cols-3 gap-2 text-sm">
+                  <div className="stat-box">
+                    <div className="stat-value text-base">${parseFloat(walletInfo.balance.usdtBalance || "0").toFixed(2)}</div>
+                    <div className="stat-label">USDT</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-value text-base">{parseFloat(walletInfo.balance.bnbBalance || "0").toFixed(4)}</div>
+                    <div className="stat-label">BNB</div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-value text-base">{parseFloat(walletInfo.balance.solBalance || "0").toFixed(4)}</div>
+                    <div className="stat-label">SOL</div>
+                  </div>
+                </div>
+              )}
+            </Card>
+          )}
+
           <div className="space-y-4">
             {wallets.length > 0 ? (
               wallets.map((wallet: any) => (
