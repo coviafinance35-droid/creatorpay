@@ -5,31 +5,59 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import CreatorWallet from "./pages/CreatorWallet";
+import PaymentLinks from "./pages/PaymentLinks";
+import PaymentPage from "./pages/PaymentPage";
+import CreatorDashboard from "./pages/CreatorDashboard";
+import AdFunding from "./pages/AdFunding";
+import CreatorGifting from "./pages/CreatorGifting";
+import Automation from "./pages/Automation";
+import MediaInfra from "./pages/MediaInfra";
+import SmartContracts from "./pages/SmartContracts";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      {/* Public Landing Page */}
+      <Route path="/" component={Home} />
+
+      {/* Creator Wallet */}
+      <Route path="/wallet/:username" component={CreatorWallet} />
+
+      {/* Payment Links */}
+      <Route path="/payment-links/:username" component={PaymentLinks} />
+      <Route path="/pay/:username" component={PaymentPage} />
+      <Route path="/gift/:username" component={PaymentPage} />
+
+      {/* Creator Dashboard */}
+      <Route path="/dashboard/:username" component={CreatorDashboard} />
+
+      {/* Ad Funding */}
+      <Route path="/campaigns/:username" component={AdFunding} />
+
+      {/* Creator Gifting */}
+      <Route path="/gifting/:username" component={CreatorGifting} />
+
+      {/* Automation */}
+      <Route path="/automation/:username" component={Automation} />
+
+      {/* Media Infrastructure */}
+      <Route path="/media/:username" component={MediaInfra} />
+
+      {/* Smart Contracts */}
+      <Route path="/contracts" component={SmartContracts} />
+
+      {/* 404 Fallback */}
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
+      <ThemeProvider defaultTheme="dark">
         <TooltipProvider>
           <Toaster />
           <Router />
