@@ -51,7 +51,7 @@ export async function handleWebhookEvent(payload: WebhookPayload): Promise<void>
 
     // Trigger webhooks
     for (const webhook of webhooks) {
-      const events = JSON.parse(webhook.events || "[]");
+      const events = Array.isArray(webhook.events) ? webhook.events : JSON.parse((webhook.events as string) || "[]");
       if (events.includes(payload.event)) {
         await triggerWebhook(webhook.url, payload);
       }

@@ -70,7 +70,7 @@ export default function MediaInfra() {
           <h3 className="text-lg font-semibold mb-4">Your Media Files</h3>
           {media.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {media.map((file) => (
+              {media.map((file: any) => (
                 <div key={file.id} className="bg-card rounded-lg border border-border p-4">
                   {file.url && (
                     <img src={file.url} alt={file.fileName} className="w-full h-32 object-cover rounded mb-3" />

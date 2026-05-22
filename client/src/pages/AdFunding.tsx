@@ -19,9 +19,9 @@ export default function AdFunding() {
   );
 
   const campaigns = campaignsQuery.data || [];
-  const activeCampaigns = campaigns.filter(c => c.status === "ACTIVE");
-  const totalBudget = campaigns.reduce((sum, c) => sum + parseFloat(c.budget || "0"), 0);
-  const totalSpent = campaigns.reduce((sum, c) => sum + parseFloat(c.spent || "0"), 0);
+  const activeCampaigns = campaigns.filter((c: any) => c.status === "ACTIVE");
+  const totalBudget = campaigns.reduce((sum: number, c: any) => sum + parseFloat(c.budget || "0"), 0);
+  const totalSpent = campaigns.reduce((sum: number, c: any) => sum + parseFloat(c.spent || "0"), 0);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -84,7 +84,7 @@ export default function AdFunding() {
           <h3 className="text-lg font-semibold mb-4">Your Campaigns</h3>
           {campaigns.length > 0 ? (
             <div className="space-y-4">
-              {campaigns.map((campaign) => (
+              {campaigns.map((campaign: any) => (
                 <div key={campaign.id} className="border-b border-border pb-4 last:border-b-0">
                   <div className="flex items-start justify-between mb-2">
                     <div>

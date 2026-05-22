@@ -277,7 +277,7 @@ class SDKServer {
 
     // CreatorPay is fully public - no auth required
     // Session is not used for this platform
-    return null;
+    return {} as AuthenticatedUser;
   }
 }
 

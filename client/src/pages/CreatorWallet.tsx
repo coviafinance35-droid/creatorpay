@@ -36,9 +36,9 @@ export default function CreatorWallet() {
   const wallets = walletsQuery.data || [];
   const transactions = transactionsQuery.data || [];
 
-  const totalUSDT = wallets.reduce((sum, w) => sum + parseFloat(w.usdtBalance || "0"), 0);
-  const totalBNB = wallets.reduce((sum, w) => sum + parseFloat(w.bnbBalance || "0"), 0);
-  const totalSOL = wallets.reduce((sum, w) => sum + parseFloat(w.solBalance || "0"), 0);
+  const totalUSDT = wallets.reduce((sum: number, w: any) => sum + parseFloat(w.usdtBalance || "0"), 0);
+  const totalBNB = wallets.reduce((sum: number, w: any) => sum + parseFloat(w.bnbBalance || "0"), 0);
+  const totalSOL = wallets.reduce((sum: number, w: any) => sum + parseFloat(w.solBalance || "0"), 0);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -72,7 +72,7 @@ export default function CreatorWallet() {
               {creator.profileImageUrl && (
                 <img
                   src={creator.profileImageUrl}
-                  alt={creator.displayName}
+                  alt={creator.displayName || "Creator"}
                   className="w-16 h-16 rounded-full"
                 />
               )}
@@ -120,7 +120,7 @@ export default function CreatorWallet() {
           <h3 className="text-2xl font-bold mb-4">Connected Wallets</h3>
           <div className="space-y-4">
             {wallets.length > 0 ? (
-              wallets.map((wallet) => (
+              wallets.map((wallet: any) => (
                 <Card key={wallet.id} className="crypto-card">
                   <div className="flex items-center justify-between mb-4">
                     <div>
@@ -181,7 +181,7 @@ export default function CreatorWallet() {
           <Card className="crypto-card overflow-hidden">
             {transactions.length > 0 ? (
               <div className="divide-y divide-border">
-                {transactions.map((tx) => (
+                {transactions.map((tx: any) => (
                   <div key={tx.id} className="transaction-row">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
