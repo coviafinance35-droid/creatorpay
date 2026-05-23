@@ -257,3 +257,35 @@ export const scheduledPayouts = mysqlTable("scheduledPayouts", {
 
 export type ScheduledPayout = typeof scheduledPayouts.$inferSelect;
 export type InsertScheduledPayout = typeof scheduledPayouts.$inferInsert;
+
+// BagsFM Integration - TikTok Creator Fee Claims
+export const tiktokFeeClaims = mysqlTable("tiktokFeeClaims", {
+  id: int("id").autoincrement().primaryKey(),
+  creatorId: int("creatorId").notNull(),
+  claimId: varchar("claimId", { length: 255 }).notNull().unique(),
+  tiktokHandle: varchar("tiktokHandle", { length: 255 }).notNull(),
+  amount: decimal("amount", { precision: 20, scale: 8 }).notNull(),
+  status: mysqlEnum("status", ["PENDING", "APPROVED", "CLAIMED", "REJECTED"]).default("PENDING"),
+  transactionHash: varchar("transactionHash", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  claimedAt: timestamp("claimedAt"),
+});
+
+export type TiktokFeeClaim = typeof tiktokFeeClaims.$inferSelect;
+export type InsertTiktokFeeClaim = typeof tiktokFeeClaims.$inferInsert;
+
+// BagsFM Integration - Bot Token Distribution
+export const botTokenDistributions = mysqlTable("botTokenDistributions", {
+  id: int("id").autoincrement().primaryKey(),
+  creatorId: int("creatorId").notNull(),
+  distributionId: varchar("distributionId", { length: 255 }).notNull().unique(),
+  tokensDistributed: decimal("tokensDistributed", { precision: 20, scale: 8 }).notNull(),
+  recipientCount: int("recipientCount").notNull(),
+  status: mysqlEnum("status", ["PENDING", "IN_PROGRESS", "COMPLETED", "FAILED"]).default("PENDING"),
+  transactionHash: varchar("transactionHash", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type BotTokenDistribution = typeof botTokenDistributions.$inferSelect;
+export type InsertBotTokenDistribution = typeof botTokenDistributions.$inferInsert;

@@ -15,6 +15,7 @@ import CreatorGifting from "./pages/CreatorGifting";
 import Automation from "./pages/Automation";
 import MediaInfra from "./pages/MediaInfra";
 import SmartContracts from "./pages/SmartContracts";
+import BagsFM from "./pages/BagsFM";
 
 function Router() {
   return (
@@ -48,8 +49,10 @@ function Router() {
       {/* Smart Contracts */}
       <Route path="/contracts" component={SmartContracts} />
 
-      {/* 404 Fallback */}
-      <Route path="/404" component={NotFound} />
+      {/* BagsFM Integration */}
+      <Route path="/bagsfm/:username" component={BagsFM} />
+
+      {/* 404 */}
       <Route component={NotFound} />
     </Switch>
   );

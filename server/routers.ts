@@ -3,6 +3,13 @@ import { publicProcedure, router } from "./_core/trpc";
 import { systemRouter } from "./_core/systemRouter";
 import { createNOWPayment } from "./_core/nowpayments";
 import { 
+  getTop5TrendingTokens,
+  createTikTokCreatorFeeClaim,
+  getCreatorFeeClaimStatus,
+  initiateBotTokenDistribution,
+  getBotTokenDistributionStatus,
+} from "./_core/bagsfm";
+import { 
   getDb,
   getCreatorByUsername,
   getCreatorById,
@@ -414,6 +421,94 @@ export const appRouter = router({
           payAddress: paymentResponse.pay_address,
           amount: paymentResponse.pay_amount,
           currency: paymentResponse.pay_currency,
+        };
+      }),
+  }),
+
+  // BagsFM Integration
+  bagsfm: router({
+    // Get top 5 trending tokens
+    getTop5TrendingTokens: publicProcedure.query(async () => {
+      const tokens = await getTop5TrendingTokens();
+      return {
+        success: true,
+        tokens,
+      };
+    }),
+
+    // TikTok Creator Fee Claim
+    claimTikTokFee: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          tiktokHandle: z.string(),
+          amount: z.string(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const claim = await createTikTokCreatorFeeClaim(
+          input.creatorId,
+          input.tiktokHandle,
+          input.amount
+        );
+
+        if (!claim) {
+          throw new Error("Failed to create fee claim");
+        }
+
+        return {
+          success: true,
+          claimId: claim.claimId,
+          status: claim.status,
+        };
+      }),
+
+    // Get fee claim status
+    getFeeClaimStatus: publicProcedure
+      .input(z.object({ claimId: z.string() }))
+      .query(async ({ input }) => {
+        const claim = await getCreatorFeeClaimStatus(input.claimId);
+        return {
+          success: !!claim,
+          claim: claim || null,
+        };
+      }),
+
+    // Bot Token Distributor - Initiate distribution
+    distributeBotTokens: publicProcedure
+      .input(
+        z.object({
+          creatorId: z.number(),
+          tokensToDistribute: z.string(),
+          recipientCount: z.number(),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const distribution = await initiateBotTokenDistribution(
+          input.creatorId,
+          input.tokensToDistribute,
+          input.recipientCount
+        );
+
+        if (!distribution) {
+          throw new Error("Failed to initiate token distribution");
+        }
+
+        return {
+          success: true,
+          distributionId: distribution.distributionId,
+          status: distribution.status,
+        };
+      }),
+
+    // Get distribution status
+    getDistributionStatus: publicProcedure
+      .input(z.object({ distributionId: z.string() }))
+      .query(async ({ input }) => {
+        const distribution = await getBotTokenDistributionStatus(input.distributionId);
+        return {
+          success: !!distribution,
+          distribution: distribution || null,
         };
       }),
   }),
